@@ -26,14 +26,11 @@ import androidx.navigation.ui.NavigationUI
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.laioffer.spotify.network.NetworkApi
-import com.laioffer.spotify.network.NetworkModule
 import com.laioffer.spotify.ui.theme.SpotifyTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
+import dagger.hilt.android.AndroidEntryPoint
 
 // customized extend AppCompatActivity
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val TAG = "lifecycle"
 
@@ -62,13 +59,6 @@ class MainActivity : AppCompatActivity() {
             NavigationUI.onNavDestinationSelected(it, navController)
             navController.popBackStack(it.itemId, inclusive = false)
             true
-        }
-
-        // Test retrofit
-        GlobalScope.launch(Dispatchers.IO) {
-            val api = NetworkModule.provideRetrofit().create(NetworkApi::class.java)
-            val response = api.getHomeFeed().execute().body()
-            Log.d("Network", response.toString())
         }
     }
 
