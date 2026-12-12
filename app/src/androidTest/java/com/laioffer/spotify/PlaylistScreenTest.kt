@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.laioffer.spotify.datamodel.Album
@@ -12,6 +13,7 @@ import com.laioffer.spotify.datamodel.Song
 import com.laioffer.spotify.ui.playlist.PlaylistScreenContent
 import com.laioffer.spotify.ui.playlist.PlaylistUiState
 import com.laioffer.spotify.ui.theme.SpotifyTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +39,7 @@ class PlaylistScreenTest {
 
         composeRule.setContent {
             SpotifyTheme {
-                PlaylistScreenContent(state.value)
+                PlaylistScreenContent(state.value, onTapFavorite = {})
             }
         }
 
@@ -58,5 +60,29 @@ class PlaylistScreenTest {
         composeRule.onNodeWithText(song.name).assertIsDisplayed()
         composeRule.onNodeWithText(song.lyric).assertIsDisplayed()
         composeRule.onNodeWithText(song.length).assertIsDisplayed()
+    }
+
+    @Test
+    fun heartReportsFavoriteAndUnfavorite() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val album = Album.empty().copy(id = 1, name = "Test album")
+        val state = mutableStateOf(PlaylistUiState(album = album, isFavoriteReady = true))
+        val taps = mutableListOf<Boolean>()
+        val favorited = context.getString(R.string.album_favorited)
+        val unfavorited = context.getString(R.string.album_not_favorited)
+
+        composeRule.setContent {
+            SpotifyTheme {
+                PlaylistScreenContent(state.value, onTapFavorite = { target ->
+                    taps.add(target)
+                    state.value = state.value.copy(isFavorite = target)
+                })
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(unfavorited).performClick()
+        composeRule.onNodeWithContentDescription(favorited).assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription(unfavorited).assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(listOf(true, false), taps) }
     }
 }

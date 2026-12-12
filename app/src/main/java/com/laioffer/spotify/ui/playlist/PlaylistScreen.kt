@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -36,11 +37,11 @@ import com.laioffer.spotify.ui.AlbumArtwork
 @Composable
 fun PlaylistScreen(viewModel: PlaylistViewModel) {
     val uiState by viewModel.uiState.collectAsState()
-    PlaylistScreenContent(uiState)
+    PlaylistScreenContent(uiState, onTapFavorite = viewModel::toggleFavorite)
 }
 
 @Composable
-fun PlaylistScreenContent(uiState: PlaylistUiState) {
+fun PlaylistScreenContent(uiState: PlaylistUiState, onTapFavorite: (Boolean) -> Unit) {
     val album = uiState.album ?: return
 
     LazyColumn(
@@ -48,8 +49,15 @@ fun PlaylistScreenContent(uiState: PlaylistUiState) {
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { PlaylistCover(album, uiState.isFavorite) }
+        item {
+            PlaylistCover(album, uiState.isFavorite, uiState.canToggleFavorite, onTapFavorite)
+        }
         item { PlaylistHeader(album) }
+        if (uiState.hasFavoriteError) {
+            item {
+                Text(stringResource(R.string.favorite_error), style = MaterialTheme.typography.body2)
+            }
+        }
         when {
             uiState.isLoading -> item {
                 Text(stringResource(R.string.screen_loading), style = MaterialTheme.typography.body2)
@@ -63,7 +71,12 @@ fun PlaylistScreenContent(uiState: PlaylistUiState) {
 }
 
 @Composable
-private fun PlaylistCover(album: Album, isFavorite: Boolean) {
+private fun PlaylistCover(
+    album: Album,
+    isFavorite: Boolean,
+    canToggleFavorite: Boolean,
+    onTapFavorite: (Boolean) -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Box(
@@ -80,12 +93,22 @@ private fun PlaylistCover(album: Album, isFavorite: Boolean) {
                     modifier = Modifier.fillMaxWidth(0.6f).aspectRatio(1f).clip(CircleShape)
                 )
             }
-            Icon(
-                painter = painterResource(if (isFavorite) R.drawable.ic_favorite_24 else R.drawable.ic_unfavorite_24),
-                contentDescription = stringResource(if (isFavorite) R.string.album_favorited else R.string.album_not_favorited),
-                modifier = Modifier.align(Alignment.TopEnd).size(28.dp),
-                tint = if (isFavorite) Color.Green else Color.Gray
-            )
+            IconButton(
+                onClick = { onTapFavorite(!isFavorite) },
+                enabled = canToggleFavorite,
+                modifier = Modifier.align(Alignment.TopEnd)
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (isFavorite) R.drawable.ic_favorite_24 else R.drawable.ic_unfavorite_24
+                    ),
+                    contentDescription = stringResource(
+                        if (isFavorite) R.string.album_favorited else R.string.album_not_favorited
+                    ),
+                    modifier = Modifier.size(28.dp),
+                    tint = if (isFavorite) Color.Green else Color.Gray
+                )
+            }
         }
         Text(
             text = album.description,

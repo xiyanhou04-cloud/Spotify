@@ -6,5 +6,6 @@
     <string name="album_info">%1$s • %2$s</string>
     <string name="album_favorited">Saved to favorites</string>
     <string name="album_not_favorited">Not saved to favorites</string>
+    <string name="favorite_error">Couldn’t update favorite status.</string>
     <string name="playlist_load_error">Couldn’t load the playlist.</string>
 </resources>
