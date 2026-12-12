@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.laioffer.spotify.datamodel.Album
@@ -11,6 +12,7 @@ import com.laioffer.spotify.datamodel.Section
 import com.laioffer.spotify.ui.home.HomeScreenContent
 import com.laioffer.spotify.ui.home.HomeUiState
 import com.laioffer.spotify.ui.theme.SpotifyTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,10 +29,11 @@ class HomeScreenTest {
         val state = mutableStateOf(HomeUiState(feed = emptyList(), isLoading = true))
         val album = Album.empty().copy(id = 1, name = "Test album", artists = "Test artist")
         val section = Section(sectionTitle = "Test section", albums = listOf(album))
+        var tappedAlbum: Album? = null
 
         composeRule.setContent {
             SpotifyTheme {
-                HomeScreenContent(state.value)
+                HomeScreenContent(state.value, onTap = { tappedAlbum = it })
             }
         }
 
@@ -45,5 +48,7 @@ class HomeScreenTest {
         composeRule.onNodeWithText(section.sectionTitle).assertIsDisplayed()
         composeRule.onNodeWithText(album.name).assertIsDisplayed()
         composeRule.onNodeWithText(album.artists).assertIsDisplayed()
+        composeRule.onNodeWithText(album.name).performClick()
+        composeRule.runOnIdle { assertEquals(album, tappedAlbum) }
     }
 }

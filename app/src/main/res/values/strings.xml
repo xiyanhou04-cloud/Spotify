@@ -3,4 +3,8 @@
     <string name="menu_home">Home</string>
     <string name="menu_favorite">Favorite</string>
     <string name="screen_loading">Screen is loading…</string>
+    <string name="album_info">%1$s • %2$s</string>
+    <string name="album_favorited">Saved to favorites</string>
+    <string name="album_not_favorited">Not saved to favorites</string>
+    <string name="playlist_load_error">Couldn’t load the playlist.</string>
 </resources>

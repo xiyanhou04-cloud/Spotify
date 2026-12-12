@@ -1,6 +1,7 @@
 package com.laioffer.spotify.ui.home
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +12,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.laioffer.spotify.R
+import com.laioffer.spotify.datamodel.Album
 import com.laioffer.spotify.ui.theme.SpotifyTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -27,7 +31,7 @@ class HomeFragment : Fragment() {
             setContent {
                 SpotifyTheme {
                     Surface(modifier = Modifier.fillMaxSize()) {
-                        HomeScreen(viewModel)
+                        HomeScreen(viewModel, onTap = ::openPlaylist)
                     }
                 }
             }
@@ -39,5 +43,13 @@ class HomeFragment : Fragment() {
         if (viewModel.uiState.value.isLoading) {
             viewModel.fetchHomeScreen()
         }
+    }
+
+    private fun openPlaylist(album: Album) {
+        val navController = findNavController()
+        if (navController.currentDestination?.id != R.id.homeFragment) return
+
+        Log.d("HomeFragment", "Tapped album ${album.id}: ${album.name}")
+        navController.navigate(HomeFragmentDirections.actionHomeFragmentToPlaylistFragment(album))
     }
 }

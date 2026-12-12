@@ -1,6 +1,7 @@
 package com.laioffer.spotify.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,26 +22,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.laioffer.spotify.R
 import com.laioffer.spotify.datamodel.Album
 import com.laioffer.spotify.datamodel.Section
+import com.laioffer.spotify.ui.AlbumArtwork
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel) {
+fun HomeScreen(viewModel: HomeViewModel, onTap: (Album) -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
-    HomeScreenContent(uiState)
+    HomeScreenContent(uiState, onTap)
 }
 
 @Composable
-fun HomeScreenContent(uiState: HomeUiState) {
+fun HomeScreenContent(uiState: HomeUiState, onTap: (Album) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -61,14 +59,14 @@ fun HomeScreenContent(uiState: HomeUiState) {
             }
         } else {
             items(uiState.feed) { section ->
-                AlbumSection(section)
+                AlbumSection(section, onTap)
             }
         }
     }
 }
 
 @Composable
-private fun AlbumSection(section: Section) {
+private fun AlbumSection(section: Section, onTap: (Album) -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -80,29 +78,21 @@ private fun AlbumSection(section: Section) {
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(section.albums) { album ->
-                AlbumCover(album)
+                AlbumCover(album, onTap)
             }
         }
     }
 }
 
 @Composable
-private fun AlbumCover(album: Album) {
-    Column(modifier = Modifier.width(160.dp)) {
+private fun AlbumCover(album: Album, onTap: (Album) -> Unit) {
+    Column(modifier = Modifier.width(160.dp).clickable { onTap(album) }) {
         Box(
             modifier = Modifier
                 .size(160.dp)
                 .background(MaterialTheme.colors.onSurface.copy(alpha = 0.12f))
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(album.cover)
-                    .addHeader("User-Agent", "Mozilla/5.0 (Android Emulator) Chrome/120.0")
-                    .build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+            AlbumArtwork(cover = album.cover, modifier = Modifier.fillMaxSize())
             Text(
                 text = album.name,
                 modifier = Modifier
