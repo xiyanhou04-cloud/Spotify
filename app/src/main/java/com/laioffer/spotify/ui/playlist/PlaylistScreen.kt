@@ -1,6 +1,7 @@
 package com.laioffer.spotify.ui.playlist
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,16 +33,33 @@ import androidx.compose.ui.unit.dp
 import com.laioffer.spotify.R
 import com.laioffer.spotify.datamodel.Album
 import com.laioffer.spotify.datamodel.Song
+import com.laioffer.spotify.player.PlayerUiState
+import com.laioffer.spotify.player.PlayerViewModel
 import com.laioffer.spotify.ui.AlbumArtwork
 
 @Composable
-fun PlaylistScreen(viewModel: PlaylistViewModel) {
+fun PlaylistScreen(viewModel: PlaylistViewModel, playerViewModel: PlayerViewModel) {
     val uiState by viewModel.uiState.collectAsState()
-    PlaylistScreenContent(uiState, onTapFavorite = viewModel::toggleFavorite)
+    val playerUiState by playerViewModel.uiState.collectAsState()
+    PlaylistScreenContent(
+        uiState,
+        onTapFavorite = viewModel::toggleFavorite,
+        playerUiState = playerUiState,
+        onTapSong = { song ->
+            val album = uiState.album ?: return@PlaylistScreenContent
+            playerViewModel.load(song, album)
+            playerViewModel.play()
+        }
+    )
 }
 
 @Composable
-fun PlaylistScreenContent(uiState: PlaylistUiState, onTapFavorite: (Boolean) -> Unit) {
+fun PlaylistScreenContent(
+    uiState: PlaylistUiState,
+    onTapFavorite: (Boolean) -> Unit,
+    playerUiState: PlayerUiState = PlayerUiState(),
+    onTapSong: (Song) -> Unit = {}
+) {
     val album = uiState.album ?: return
 
     LazyColumn(
@@ -65,7 +83,9 @@ fun PlaylistScreenContent(uiState: PlaylistUiState, onTapFavorite: (Boolean) -> 
             uiState.hasError -> item {
                 Text(stringResource(R.string.playlist_load_error), style = MaterialTheme.typography.body2)
             }
-            else -> items(uiState.playlist) { song -> PlaylistSongRow(song) }
+            else -> items(uiState.playlist) { song ->
+                PlaylistSongRow(song, playerUiState.song == song, onTapSong)
+            }
         }
     }
 }
@@ -131,14 +151,18 @@ private fun PlaylistHeader(album: Album) {
 }
 
 @Composable
-private fun PlaylistSongRow(song: Song) {
+private fun PlaylistSongRow(song: Song, isSelected: Boolean, onTapSong: (Song) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onTapSong(song) },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(song.name, style = MaterialTheme.typography.body2)
+            Text(
+                text = song.name,
+                style = MaterialTheme.typography.body2,
+                color = if (isSelected) Color.Green else MaterialTheme.colors.onSurface
+            )
             Text(
                 text = song.lyric,
                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.68f),

@@ -112,4 +112,6 @@ dependencies {
     kapt "androidx.room:room-compiler:$roomVersion"
 
     // exoplayer
+    def exoplayerVersion = "2.18.2"
+    implementation "com.google.android.exoplayer:exoplayer-core:${exoplayerVersion}"
 }
