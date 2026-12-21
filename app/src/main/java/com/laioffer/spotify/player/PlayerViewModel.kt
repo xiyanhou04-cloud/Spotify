@@ -51,11 +51,31 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun play() {
+        if (exoPlayer.playbackState == Player.STATE_ENDED) {
+            seekTo(0)
+        }
         exoPlayer.play()
     }
 
     fun pause() {
         exoPlayer.pause()
+    }
+
+    fun seekTo(positionMs: Long) {
+        val state = _uiState.value
+        if (state.durationMs <= 0) return
+        val targetMs = positionMs.coerceIn(0, state.durationMs)
+        _uiState.value = state.copy(currentMs = targetMs)
+        exoPlayer.seekTo(targetMs)
+    }
+
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        if (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED) {
+            _uiState.value = _uiState.value.copy(
+                currentMs = exoPlayer.currentPosition,
+                durationMs = exoPlayer.duration.coerceAtLeast(0)
+            )
+        }
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {

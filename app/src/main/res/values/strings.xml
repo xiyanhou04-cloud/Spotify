@@ -8,4 +8,7 @@
     <string name="album_not_favorited">Not saved to favorites</string>
     <string name="favorite_error">Couldn’t update favorite status.</string>
     <string name="playlist_load_error">Couldn’t load the playlist.</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_progress">Playback position</string>
 </resources>

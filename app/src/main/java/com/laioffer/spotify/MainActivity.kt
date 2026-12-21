@@ -2,6 +2,7 @@ package com.laioffer.spotify
 
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -26,12 +28,15 @@ import androidx.navigation.ui.NavigationUI
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.laioffer.spotify.player.PlayerBar
+import com.laioffer.spotify.player.PlayerViewModel
 import com.laioffer.spotify.ui.theme.SpotifyTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 // customized extend AppCompatActivity
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+    private val playerViewModel: PlayerViewModel by viewModels()
     private val TAG = "lifecycle"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,6 +64,16 @@ class MainActivity : AppCompatActivity() {
             NavigationUI.onNavDestinationSelected(it, navController)
             navController.popBackStack(it.itemId, inclusive = false)
             true
+        }
+
+        val playerBar = findViewById<ComposeView>(R.id.player_bar)
+        val navHost = findViewById<android.view.View>(R.id.nav_host_fragment)
+        playerBar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+            // Keep the last list item reachable as the player animates in.
+            navHost.setPadding(0, 0, 0, bar.height)
+        }
+        playerBar.setContent {
+            SpotifyTheme { PlayerBar(playerViewModel) }
         }
     }
 
